@@ -40,6 +40,9 @@ local_vector_store/
 
 # Environment variables (keep template)
 .env
+.env.*
+.env.save
+!.example.env
 
 # Temporary files
 *.tmp

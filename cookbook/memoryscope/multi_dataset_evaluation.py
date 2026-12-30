@@ -69,7 +69,9 @@ DATASETS = [
 ]
 
 # DeepSeek API key for LLM generation
-DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY') or os.environ.get('FLOW_LLM_API_KEY', 'REDACTED_DEEPSEEK_KEY')
+DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY') or os.environ.get('FLOW_LLM_API_KEY')
+if not DEEPSEEK_API_KEY:
+    raise SystemExit('Set DEEPSEEK_API_KEY or FLOW_LLM_API_KEY before running.')
 
 # Shared LLM params
 _LLM_PARAMS = {

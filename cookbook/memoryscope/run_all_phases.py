@@ -75,10 +75,9 @@ log = logging.getLogger("pipeline")
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-API_KEY = (
-    os.environ.get("DEEPSEEK_API_KEY")
-    or os.environ.get("FLOW_LLM_API_KEY", "REDACTED_DEEPSEEK_KEY")
-)
+API_KEY = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("FLOW_LLM_API_KEY")
+if not API_KEY:
+    raise SystemExit("Set DEEPSEEK_API_KEY or FLOW_LLM_API_KEY before running.")
 REME_URL = "http://localhost:8002"
 MAX_WORKERS = 5
 SPLITS_DIR = PROJECT_ROOT / "datasets" / "splits"
