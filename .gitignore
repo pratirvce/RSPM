@@ -35,6 +35,7 @@ logs/
 
 # Local data
 local_vector_store/
+workspace/
 *.db
 *.sqlite
 

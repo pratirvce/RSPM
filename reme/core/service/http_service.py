@@ -5,14 +5,21 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from .base_service import BaseService
 from ..flow import BaseFlow
 from ..schema import Response
 from ..utils.common_utils import execute_stream_task
+from ..utils.security import (
+    api_token,
+    assert_safe_bind,
+    cors_origins,
+    extract_bearer_token,
+    token_matches,
+)
 
 
 class HttpService(BaseService):
@@ -30,13 +37,26 @@ class HttpService(BaseService):
 
         self.app = FastAPI(title=self.service_config.app_name, lifespan=lifespan)
 
+        origins = cors_origins()
         self.app.add_middleware(
             CORSMiddleware,
-            allow_origins=["*"],
-            allow_credentials=True,
-            allow_methods=["*"],
-            allow_headers=["*"],
+            allow_origins=origins,
+            allow_credentials=origins != ["*"],
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type"],
         )
+
+        @self.app.middleware("http")
+        async def require_api_token(request: Request, call_next):
+            if request.url.path in {"/health", "/docs", "/openapi.json", "/redoc"}:
+                return await call_next(request)
+            if not api_token():
+                return await call_next(request)
+            provided = extract_bearer_token(request.headers.get("authorization"))
+            if not token_matches(provided):
+                return JSONResponse({"detail": "unauthorized"}, status_code=401)
+            return await call_next(request)
+
         self.app.get("/health")(lambda: {"status": "healthy"})
 
     def _integrate_flow(self, flow: BaseFlow) -> str:
@@ -83,6 +103,7 @@ class HttpService(BaseService):
         """Start the Uvicorn server."""
         super().run()
         cfg = self.service_config.http
+        assert_safe_bind(cfg.host, "HTTP")
         uvicorn.run(
             self.app,
             host=cfg.host,

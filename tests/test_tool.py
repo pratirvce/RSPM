@@ -43,7 +43,12 @@ def test_execute():
     including successful execution, syntax errors, runtime errors, and
     invalid commands to verify error handling.
     """
+    from reme.core.utils.security import unsafe_tools_enabled
     from reme.tool.gallery import ExecuteCode, ExecuteShell
+
+    if not unsafe_tools_enabled():
+        print("ExecuteCode and ExecuteShell are disabled unless REME_ENABLE_UNSAFE_TOOLS=1")
+        return
 
     # Test ExecuteCode
     print("\n" + "=" * 60)

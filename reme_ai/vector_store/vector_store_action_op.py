@@ -5,6 +5,7 @@ from flowllm.core.op import BaseAsyncOp
 from flowllm.core.schema import VectorNode
 
 from reme_ai.schema.memory import vector_node_to_memory, dict_to_memory, BaseMemory
+from reme_ai.security import assert_workspace_id, confine_path
 
 
 @C.register_op()
@@ -44,11 +45,11 @@ class VectorStoreActionOp(BaseAsyncOp):
         Raises:
             ValueError: If an invalid action is specified.
         """
-        workspace_id: str = self.context.workspace_id
+        workspace_id: str = assert_workspace_id(self.context.workspace_id)
         action: str = self.context.action
         result = ""
         if action == "copy":
-            src_workspace_id: str = self.context.src_workspace_id
+            src_workspace_id: str = assert_workspace_id(self.context.src_workspace_id)
             result = await self.vector_store.async_copy_workspace(
                 src_workspace_id=src_workspace_id,
                 dest_workspace_id=workspace_id,
@@ -63,7 +64,7 @@ class VectorStoreActionOp(BaseAsyncOp):
             result = await self.vector_store.async_delete(workspace_id=workspace_id, node_ids=memory_ids)
 
         elif action == "dump":
-            path: str = self.context.path
+            path: str = str(confine_path(self.context.path))
 
             def node_to_memory(node: VectorNode) -> dict:
                 assert isinstance(node, VectorNode)
@@ -84,7 +85,7 @@ class VectorStoreActionOp(BaseAsyncOp):
             result = [node_to_memory(node) for node in result]
 
         elif action == "load":
-            path: str = self.context.path
+            path: str = str(confine_path(self.context.path, must_exist=True))
 
             def memory_dict_to_node(memory_dict: dict) -> VectorNode:
                 memory: BaseMemory = dict_to_memory(memory_dict=memory_dict)

@@ -3,11 +3,11 @@ thread_pool_max_workers: 64
 
 mcp:
   transport: sse
-  host: "0.0.0.0"
+  host: "127.0.0.1"
   port: 8002
 
 http:
-  host: "0.0.0.0"
+  host: "127.0.0.1"
   port: 8002
   timeout_keep_alive: 600
   limit_concurrency: 64

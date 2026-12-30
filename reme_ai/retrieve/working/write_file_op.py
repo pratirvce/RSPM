@@ -5,11 +5,11 @@ It supports creating new files or overwriting existing files, and automatically
 creates parent directories if they don't exist.
 """
 
-from pathlib import Path
-
 from flowllm.core.context import C
 from flowllm.core.op import BaseAsyncToolOp
 from flowllm.core.schema import ToolCall
+
+from reme_ai.security import confine_path
 
 
 @C.register_op()
@@ -56,8 +56,8 @@ class WriteFileOp(BaseAsyncToolOp):
         if not file_path:
             raise ValueError("The 'file_path' parameter cannot be empty.")
 
-        # Resolve file path
-        file_path_obj = Path(file_path).expanduser().resolve()
+        # Resolve file path inside the workspace jail
+        file_path_obj = confine_path(file_path)
 
         # Check if path is a directory
         if file_path_obj.exists() and file_path_obj.is_dir():

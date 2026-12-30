@@ -49,7 +49,7 @@ def exec_code(code: str) -> str:
     try:
         redirected_output = StringIO()
         with contextlib.redirect_stdout(redirected_output):
-            exec(code)
+            exec(code, {"__builtins__": {}}, {})
 
         return redirected_output.getvalue()
 

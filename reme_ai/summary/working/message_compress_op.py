@@ -24,6 +24,7 @@ from flowllm.core.op import BaseAsyncOp
 from flowllm.core.schema import Message
 from loguru import logger
 
+from reme_ai.security import confine_dir, safe_filename
 from reme_ai.utils import merge_messages_content
 from reme_ai.utils.op_utils import extract_xml_tag_content
 
@@ -63,7 +64,7 @@ class MessageCompressOp(BaseAsyncOp):
         Returns:
             Path object representing the full path to the storage location.
         """
-        return Path(self.context.store_dir) / name
+        return confine_dir(self.context.store_dir) / safe_filename(name)
 
     def _split_messages_by_token_threshold(self, messages: List[Message], token_threshold: int) -> List[List[Message]]:
         """Split messages into groups based on token threshold.
@@ -181,7 +182,7 @@ class MessageCompressOp(BaseAsyncOp):
                   compressed or didn't benefit from compression.
         """
         write_file_dict = {}
-        chat_id: str = self.context.get("chat_id", uuid4().hex)
+        chat_id: str = safe_filename(self.context.get("chat_id", uuid4().hex))
         success: bool = True
 
         # Create a copy of system_message to avoid modifying the original
@@ -190,7 +191,7 @@ class MessageCompressOp(BaseAsyncOp):
         for g_idx, messages in enumerate(message_groups):
             group_original_tokens = self.token_count(messages)
             messages_str = json.dumps([x.simple_dump() for x in messages], ensure_ascii=False, indent=2)
-            store_path = Path(self.context.get("store_dir", "")) / f"{chat_id}_{g_idx}.json"
+            store_path = confine_dir(self.context.get("store_dir", "")) / f"{chat_id}_{g_idx}.json"
 
             logger.info(f"Compress {g_idx}/{len(message_groups)} ({len(messages)}, {group_original_tokens} tokens)")
             group_summary = await self._compress_messages_with_llm(messages)

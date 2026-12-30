@@ -16,6 +16,9 @@ from . import summary  # noqa: E402
 from . import utils  # noqa: E402
 from . import vector_store  # noqa: E402
 from .main import ReMeApp  # noqa: E402 F401
+from .security import patch_flowllm_services  # noqa: E402
+
+patch_flowllm_services()
 
 __all__ = [
     "agent",

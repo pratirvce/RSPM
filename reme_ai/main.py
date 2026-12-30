@@ -16,6 +16,9 @@ from flowllm.core.context import C
 from flowllm.core.schema import FlowResponse
 
 from reme_ai.config.config_parser import ConfigParser
+from reme_ai.security import patch_flowllm_services
+
+patch_flowllm_services()
 
 
 class ReMeApp(Application):

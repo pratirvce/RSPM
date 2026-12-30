@@ -8,6 +8,7 @@ from ...core.op import BaseTool
 from ...core.schema import ToolCall
 
 from ...core.utils import run_shell_command
+from ...core.utils.security import unsafe_tools_enabled
 
 
 class ExecuteShell(BaseTool):
@@ -35,6 +36,10 @@ class ExecuteShell(BaseTool):
         )
 
     async def execute(self):
+        if not unsafe_tools_enabled():
+            raise RuntimeError(
+                "ExecuteShell is disabled. Set REME_ENABLE_UNSAFE_TOOLS=1 only in a trusted local environment.",
+            )
         command: str = self.context.command
         stdout, stderr, return_code = await run_shell_command(command)
         result_parts = [

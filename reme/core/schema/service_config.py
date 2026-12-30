@@ -13,7 +13,7 @@ class MCPConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     transport: str = Field(default="stdio")
-    host: str = Field(default="0.0.0.0")
+    host: str = Field(default="127.0.0.1")
     port: int = Field(default=8001)
 
 
@@ -22,7 +22,7 @@ class HttpConfig(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
-    host: str = Field(default="0.0.0.0")
+    host: str = Field(default="127.0.0.1")
     port: int = Field(default=8001)
     timeout_keep_alive: int = Field(default=3600)
     limit_concurrency: int = Field(default=1000)

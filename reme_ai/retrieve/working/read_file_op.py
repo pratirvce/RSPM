@@ -4,12 +4,12 @@ This module provides a tool operation for reading file contents.
 It supports reading entire files or specific line ranges for large files.
 """
 
-from pathlib import Path
 from typing import Optional
 
 from flowllm.core.context import C
 from flowllm.core.op import BaseAsyncToolOp
 from flowllm.core.schema import ToolCall
+from reme_ai.security import confine_path
 from reme_ai.utils.op_utils import run_shell_command
 
 
@@ -59,10 +59,9 @@ class ReadFileOp(BaseAsyncToolOp):
         offset: Optional[int] = int(self.input_dict.get("offset"))
         limit: Optional[int] = int(self.input_dict.get("limit"))
 
-        # Validate and resolve file path
+        # Validate and resolve file path inside the workspace jail
         assert file_path, "The 'file_path' parameter cannot be empty."
-        file_path_obj = Path(file_path).expanduser().resolve()
-        assert file_path_obj.exists(), f"File not found: {file_path_obj}"
+        file_path_obj = confine_path(file_path, must_exist=True)
         assert file_path_obj.is_file(), f"Path is not a file: {file_path_obj}"
 
         # Set default values and validate

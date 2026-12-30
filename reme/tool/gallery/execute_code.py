@@ -8,6 +8,7 @@ from ...core.op import BaseTool
 from ...core.schema import ToolCall
 
 from ...core.utils import exec_code
+from ...core.utils.security import unsafe_tools_enabled
 
 
 class ExecuteCode(BaseTool):
@@ -38,4 +39,8 @@ class ExecuteCode(BaseTool):
         self.execute_sync()
 
     def execute_sync(self):
+        if not unsafe_tools_enabled():
+            raise RuntimeError(
+                "ExecuteCode is disabled. Set REME_ENABLE_UNSAFE_TOOLS=1 only in a trusted local environment.",
+            )
         return exec_code(self.context.code)

@@ -7,6 +7,7 @@ from fastmcp.tools import FunctionTool
 
 from .base_service import BaseService
 from ..flow import BaseFlow
+from ..utils.security import assert_safe_bind
 
 
 class MCPService(BaseService):
@@ -53,5 +54,6 @@ class MCPService(BaseService):
         cfg = self.service_config.mcp
         run_args: dict = {"transport": cfg.transport, "show_banner": False, **cfg.model_extra}
         if cfg.transport != "stdio":
+            assert_safe_bind(cfg.host, "MCP")
             run_args.update({"host": cfg.host, "port": cfg.port})
         self.mcp.run(**run_args)

@@ -6,12 +6,13 @@ for glob pattern filtering and result limiting.
 """
 
 import re
-from pathlib import Path
 
 from flowllm.core.context import C
 from flowllm.core.op import BaseAsyncToolOp
 from flowllm.core.schema import ToolCall
 from loguru import logger
+
+from reme_ai.security import confine_path
 
 
 @C.register_op()
@@ -57,13 +58,12 @@ class GrepOp(BaseAsyncToolOp):
     async def async_execute(self):
         """Execute the grep search operation."""
         pattern: str = self.input_dict.get("pattern", "").strip()
-        file_path: str | None | Path = self.input_dict.get("file_path", "")
+        file_path: str | None = self.input_dict.get("file_path", "")
         limit: int = int(self.input_dict.get("limit", 50))
 
         assert pattern, "The 'pattern' parameter cannot be empty."
         assert file_path, "The 'file_path' parameter is required."
-        target_file = Path(file_path).expanduser().resolve()
-        assert target_file.exists(), f"File does not exist: {target_file}"
+        target_file = confine_path(file_path, must_exist=True)
         assert target_file.is_file(), f"Path is not a file: {target_file}"
 
         logger.info(f"Searching for pattern '{pattern}' in {target_file}")

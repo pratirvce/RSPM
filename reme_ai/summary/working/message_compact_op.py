@@ -15,6 +15,8 @@ from flowllm.core.op import BaseAsyncOp
 from flowllm.core.schema import Message
 from loguru import logger
 
+from reme_ai.security import confine_dir, safe_filename
+
 
 @C.register_op()
 class MessageCompactOp(BaseAsyncOp):
@@ -44,7 +46,7 @@ class MessageCompactOp(BaseAsyncOp):
         max_tool_message_tokens: int = self.context.get("max_tool_message_tokens", 2000)
         preview_char_length: int = self.context.get("preview_char_length", 0)
         keep_recent_count: int = self.context.get("keep_recent_count", 10)
-        store_dir: Path = Path(self.context.get("store_dir", ""))
+        store_dir: Path = confine_dir(self.context.get("store_dir", ""))
 
         assert max_total_tokens > 0, "max_total_tokens must be greater than 0"
         assert max_tool_message_tokens > 0, "max_tool_message_tokens must be greater than 0"
@@ -99,7 +101,7 @@ class MessageCompactOp(BaseAsyncOp):
             original_content = tool_message.content
 
             # Generate file name from tool_call_id or create a unique identifier
-            file_name = tool_message.tool_call_id or uuid4().hex
+            file_name = safe_filename(tool_message.tool_call_id or uuid4().hex)
             store_path = store_dir / f"{file_name}.txt"
 
             # Store the full content for batch writing
