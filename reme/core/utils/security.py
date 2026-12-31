@@ -33,14 +33,12 @@ def is_loopback_host(host: str | None) -> bool:
 
 
 def assert_safe_bind(host: str | None, service_name: str) -> None:
-    """Refuse a non-loopback bind unless an API token is configured."""
-    if is_loopback_host(host):
-        return
+    """Refuse any TCP bind unless an API token is configured."""
     if api_token():
         return
     raise RuntimeError(
         f"Refusing to bind {service_name} to {host!r} without REME_API_TOKEN. "
-        "Keep the service on 127.0.0.1, or set REME_API_TOKEN before exposing it.",
+        "Set REME_API_TOKEN before starting the HTTP or MCP network service.",
     )
 
 
@@ -102,9 +100,9 @@ def assert_workspace_id(workspace_id: str | None) -> str:
 def token_matches(provided: str | None) -> bool:
     """Compare a bearer token using a constant-time check."""
     expected = api_token()
-    if not expected:
-        return True
-    if not provided:
+    if not expected or not provided:
+        return False
+    if len(provided) != len(expected):
         return False
     return hmac.compare_digest(provided, expected)
 

@@ -22,6 +22,16 @@ MAX_LENGTH={'gpt-4-turbo': 128000,
             'gpt-4-32k': 320000}
 PER_QA_TOKEN_BUDGET = 50
 
+
+def load_trusted_pickle(emb_dir, filename):
+    """Load a pickle cache only from the configured embedding directory."""
+    root = os.path.realpath(emb_dir)
+    path = os.path.realpath(os.path.join(emb_dir, filename))
+    if path != root and not path.startswith(root + os.sep):
+        raise ValueError("refusing to load pickle outside the embedding directory")
+    with open(path, "rb") as handle:
+        return pickle.load(handle)
+
 QA_PROMPT = """
 Based on the above context, write an answer in the form of a short phrase for the following question. Answer with exact words from the context whenever possible.
 
@@ -72,7 +82,7 @@ def prepare_for_rag(args, data):
 
         # check if embeddings exist
         assert os.path.exists(os.path.join(args.emb_dir, '%s_session_summary_%s.pkl' % (dataset_prefix, data['sample_id']))), "Summaries and embeddings do not exist for %s" % data['sample_id']
-        database = pickle.load(open(os.path.join(args.emb_dir, '%s_session_summary_%s.pkl' % (dataset_prefix, data['sample_id'])), 'rb'))
+        database = load_trusted_pickle(args.emb_dir, '%s_session_summary_%s.pkl' % (dataset_prefix, data['sample_id']))
 
 
     elif args.rag_mode == 'dialog':
@@ -106,14 +116,14 @@ def prepare_for_rag(args, data):
                 pickle.dump(database, f)
 
         else:
-            database = pickle.load(open(os.path.join(args.emb_dir, '%s_dialog_%s.pkl' % (dataset_prefix, data['sample_id'])), 'rb'))
+            database = load_trusted_pickle(args.emb_dir, '%s_dialog_%s.pkl' % (dataset_prefix, data['sample_id']))
 
 
     elif args.rag_mode == 'observation':
         
         # check if embeddings exist
         assert os.path.exists(os.path.join(args.emb_dir, '%s_observation_%s.pkl' % (dataset_prefix, data['sample_id']))), "Observations and embeddings do not exist for %s" % data['sample_id']
-        database = pickle.load(open(os.path.join(args.emb_dir, '%s_observation_%s.pkl' % (dataset_prefix, data['sample_id'])), 'rb'))
+        database = load_trusted_pickle(args.emb_dir, '%s_observation_%s.pkl' % (dataset_prefix, data['sample_id']))
 
 
     else:

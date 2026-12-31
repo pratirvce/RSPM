@@ -37,16 +37,18 @@ def test_default_hosts_are_loopback():
     assert not security.is_loopback_host("0.0.0.0")
 
 
-def test_public_bind_requires_token(monkeypatch):
+def test_tcp_bind_requires_token(monkeypatch):
     monkeypatch.delenv("REME_API_TOKEN", raising=False)
     with pytest.raises(RuntimeError, match="REME_API_TOKEN"):
         security.assert_safe_bind("0.0.0.0", "HTTP")
-    security.assert_safe_bind("127.0.0.1", "HTTP")
+    with pytest.raises(RuntimeError, match="REME_API_TOKEN"):
+        security.assert_safe_bind("127.0.0.1", "HTTP")
 
 
-def test_public_bind_allowed_with_token(monkeypatch):
+def test_tcp_bind_allowed_with_token(monkeypatch):
     monkeypatch.setenv("REME_API_TOKEN", "test-token")
     security.assert_safe_bind("0.0.0.0", "HTTP")
+    security.assert_safe_bind("127.0.0.1", "HTTP")
 
 
 def test_confine_path_allows_workspace_files(workspace):
@@ -82,6 +84,8 @@ def test_token_matches(monkeypatch):
     assert security.token_matches("abc123")
     assert not security.token_matches("wrong")
     assert not security.token_matches("")
+    monkeypatch.delenv("REME_API_TOKEN", raising=False)
+    assert not security.token_matches("abc123")
 
 
 def test_unsafe_tools_disabled_by_default(monkeypatch):
@@ -103,3 +107,7 @@ def test_execute_tools_and_http_service_enforce_guards():
     assert "allow_origins=[\"*\"]" not in http_src
     assert 'host: "127.0.0.1"' in yaml_src
     assert 'host: "0.0.0.0"' not in yaml_src
+    assert 'transport: stdio' in yaml_src
+    mcp_src = (ROOT / "reme" / "core" / "service" / "mcp_service.py").read_text(encoding="utf-8")
+    assert "reme_api_token" in mcp_src
+    assert "token_matches" in mcp_src

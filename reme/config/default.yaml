@@ -2,7 +2,7 @@ backend: http
 thread_pool_max_workers: 64
 
 mcp:
-  transport: sse
+  transport: stdio
   host: "127.0.0.1"
   port: 8001
 

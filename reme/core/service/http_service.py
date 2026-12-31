@@ -14,7 +14,6 @@ from ..flow import BaseFlow
 from ..schema import Response
 from ..utils.common_utils import execute_stream_task
 from ..utils.security import (
-    api_token,
     assert_safe_bind,
     cors_origins,
     extract_bearer_token,
@@ -48,9 +47,7 @@ class HttpService(BaseService):
 
         @self.app.middleware("http")
         async def require_api_token(request: Request, call_next):
-            if request.url.path in {"/health", "/docs", "/openapi.json", "/redoc"}:
-                return await call_next(request)
-            if not api_token():
+            if request.url.path == "/health":
                 return await call_next(request)
             provided = extract_bearer_token(request.headers.get("authorization"))
             if not token_matches(provided):

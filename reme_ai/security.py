@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from reme.core.utils.security import (
-    api_token,
     assert_safe_bind,
     assert_workspace_id,
     confine_dir,
@@ -18,7 +17,6 @@ from reme.core.utils.security import (
 )
 
 __all__ = [
-    "api_token",
     "assert_safe_bind",
     "assert_workspace_id",
     "confine_dir",
@@ -38,7 +36,7 @@ _PATCHED = False
 
 
 def harden_fastapi_app(app) -> None:
-    """Replace open CORS with local origins and require a bearer token when set."""
+    """Replace open CORS with local origins and require a bearer token."""
     from fastapi import Request
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import JSONResponse
@@ -55,9 +53,7 @@ def harden_fastapi_app(app) -> None:
 
     @app.middleware("http")
     async def require_api_token(request: Request, call_next):
-        if request.url.path in {"/health", "/docs", "/openapi.json", "/redoc"}:
-            return await call_next(request)
-        if not api_token():
+        if request.url.path == "/health":
             return await call_next(request)
         provided = extract_bearer_token(request.headers.get("authorization"))
         if not token_matches(provided):
